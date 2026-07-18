@@ -1,0 +1,150 @@
+{% extends "tenders/base.html" %}
+{% block title %}Tender Archive | History{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="mb-4">
+        <h2 class="fw-bold text-dark">Tender Archive</h2>
+        <p class="text-muted">
+            {% if user.is_staff %}
+                Historical record of completed projects and expired tenders.
+            {% else %}
+                Your historical record of submitted bids and completed projects.
+            {% endif %}
+        </p>
+    </div>
+
+    <ul class="nav nav-tabs mb-4" id="archiveTabs" role="tablist">
+        <li class="nav-item">
+            <button class="nav-link active fw-bold" id="completed-tab" data-bs-toggle="tab" data-bs-target="#completed" type="button" style="color: #1b4d3e;">
+                <i class="bi bi-archive-fill me-2"></i>
+                {% if user.is_staff %}Completed & Abandoned{% else %}My Bid History{% endif %}
+            </button>
+        </li>
+        {% if user.is_staff %}
+        <li class="nav-item">
+            <button class="nav-link fw-bold" id="expired-tab" data-bs-toggle="tab" data-bs-target="#expired" type="button" style="color: #6c757d;">
+                <i class="bi bi-clock-history me-2"></i>Expired (No Bids)
+            </button>
+        </li>
+        {% endif %}
+    </ul>
+
+    <div class="tab-content" id="archiveTabsContent">
+        <div class="tab-pane fade show active" id="completed" role="tabpanel">
+            <div class="row">
+                {% for tender in completed %}
+                <div class="col-md-6 mb-4">
+                    <div class="card border-0 shadow-sm h-100">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start mb-2">
+                                <div>
+                                    {% if user.is_staff %}
+                                        {# Admin View: Check if Project was successful or abandoned #}
+                                        {% if tender.project.closure_type == 'ABANDONED' %}
+                                            <span class="badge bg-danger text-white"><i class="bi bi-exclamation-octagon-fill me-1"></i> ABANDONED</span>
+                                        {% else %}
+                                            <span class="badge bg-success-subtle text-success">Completed</span>
+                                        {% endif %}
+                                    {% else %}
+                                        {# Vendor Logic: Find their specific application status #}
+                                        {% for app in tender.applications.all %}
+                                            {% if app.applicant == user %}
+                                                {% if app.status == 'ACCEPTED' %}
+                                                    {% if tender.project.closure_type == 'ABANDONED' %}
+                                                        <span class="badge bg-warning text-dark"><i class="bi bi-slash-circle me-1"></i> Project Terminated</span>
+                                                    {% else %}
+                                                        <span class="badge bg-success"><i class="bi bi-trophy-fill me-1"></i> Awarded & Completed</span>
+                                                    {% endif %}
+                                                {% else %}
+                                                    <span class="badge bg-danger-subtle text-danger"><i class="bi bi-x-circle-fill me-1"></i> Not Successful</span>
+                                                {% endif %}
+                                            {% endif %}
+                                        {% endfor %}
+                                    {% endif %}
+                                </div>
+                                <small class="text-muted">Closed: {{ tender.closing_date|date:"M d, Y" }}</small>
+                            </div>
+                            
+                            <h5 class="fw-bold mb-1">{{ tender.title }}</h5>
+                            <p class="text-muted small mb-3">Ref: {{ tender.reference_no }}</p>
+                            
+                            <div class="bg-light p-3 rounded">
+                                <div class="d-flex align-items-center justify-content-between">
+                                    <span class="small text-muted">Performance Rating:</span>
+                                    <div class="text-warning">
+                                        {% if tender.project.closure_type == 'ABANDONED' %}
+                                            <span class="badge bg-secondary-subtle text-secondary small">Rating Disabled</span>
+                                        {% elif tender.vendorrating %}
+                                            {% for i in "12345" %}
+                                                <i class="bi bi-star{% if forloop.counter <= tender.vendorrating.score %}-fill{% endif %}"></i>
+                                            {% endfor %}
+                                            <span class="text-dark fw-bold ms-1">{{ tender.vendorrating.score }}.0</span>
+                                        {% else %}
+                                            <span class="text-muted small">
+                                                {% if user.is_staff %}Not Rated{% else %}N/A{% endif %}
+                                            </span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="text-center py-5 w-100">
+                    <i class="bi bi-folder2-open display-1 text-light"></i>
+                    <p class="text-muted mt-3">No history found.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if user.is_staff %}
+        <div class="tab-pane fade" id="expired" role="tabpanel">
+            <div class="table-responsive bg-white rounded shadow-sm">
+                <table class="table align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Reference</th>
+                            <th>Tender Title</th>
+                            <th>Closing Date</th>
+                            <th>Reason</th>
+                            <th class="text-end pe-4">Action</th> 
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tender in expired %}
+                        <tr>
+                            <td class="ps-4 fw-bold">{{ tender.reference_no }}</td>
+                            <td>{{ tender.title }}</td>
+                            <td>{{ tender.closing_date|date:"d/m/Y" }}</td>
+                            <td><span class="badge bg-secondary">No Applicants</span></td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'edit_tender' tender.id %}" class="btn btn-sm btn-outline-primary">
+                                    <i class="bi bi-pencil-square"></i> Edit & Re-publish
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center py-4 text-muted">No expired tenders found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .nav-tabs .nav-link.active {
+        border-bottom: 3px solid #1b4d3e !important;
+        border-top: none; border-left: none; border-right: none;
+        background: transparent !important;
+    }
+    .card { transition: transform 0.2s; border: 1px solid #eee; }
+    .card:hover { transform: translateY(-5px); border-color: #1b4d3e; }
+    .badge { font-weight: 600; padding: 0.5em 0.8em; }
+</style>
+{% endblock %}

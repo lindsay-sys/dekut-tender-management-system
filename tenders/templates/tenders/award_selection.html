@@ -1,0 +1,116 @@
+{% extends "tenders/base.html" %}
+{% block title %}Award Contract | DeKUT Admin{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold text-dark">Contract Awarding</h2>
+            <p class="text-muted">Reviewing shortlisted candidates for final contract awarding.</p>
+        </div>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="card mb-5 border-0 shadow-sm overflow-hidden">
+        <div class="card-header py-3" style="background-color: #1b4d3e; color: white;">
+            <div class="row align-items-center">
+                <div class="col">
+                    <h5 class="mb-0 fw-bold">{{ tender.reference_no }} - {{ tender.title }}</h5>
+                    <small style="color: #fecb2f;">Selecting winner from shortlisted vendors</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4">Rank/Vendor</th>
+                        <th>Proposed Amount</th>
+                        <th>Experience & Skills</th>
+                        <th class="text-center">AI Score</th>
+                        <th class="text-center">Full Proposal</th>
+                        <th class="text-end pe-4">Final Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in shortlisted_apps %}
+                    <tr>
+                        <td class="ps-4">
+                            <div class="d-flex align-items-center">
+                                <div class="avatar-sm me-3 bg-light rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <span class="fw-bold">{{ forloop.counter }}</span>
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ app.applicant.username }}</div>
+                                    <small class="text-muted">ID: #{{ app.id }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>
+                            <h5 class="mb-0 fw-bold text-success">KES {{ app.proposed_amount|floatformat:2 }}</h5>
+                            <small class="text-muted text-uppercase small">Total Bid</small>
+                        </td>
+                        <td>
+                            <div class="mb-1">
+                                <span class="badge bg-dark-subtle text-dark">{{ app.applicant.vendorprofile.experience_years }} Yrs Exp</span>
+                            </div>
+                            {% for skill in app.applicant.vendorprofile.skills.all|slice:":2" %}
+                                <span class="badge border text-secondary fw-normal" style="font-size: 0.7rem;">{{ skill.name }}</span>
+                            {% endfor %}
+                        </td>
+                        <td class="text-center">
+                            <div class="badge bg-primary rounded-pill px-3">{{ app.automated_score }}/10</div>
+                        </td>
+                        <td class="text-center">
+                            <button type="button" class="btn btn-sm btn-outline-info" data-bs-toggle="modal" data-bs-target="#modal{{ app.id }}">
+                                <i class="bi bi-card-text"></i> Read Proposal
+                            </button>
+                        </td>
+                        <td class="text-end pe-4">
+                            <a href="{% url 'finalize_award' app.id %}" class="btn fw-bold px-4 shadow-sm" 
+                               style="background-color: #1b4d3e; color: #fecb2f;"
+                               onclick="return confirm('Award contract to {{ app.applicant.username }}?')">
+                                Award Contract
+                            </a>
+                        </td>
+                    </tr>
+
+                    <div class="modal fade" id="modal{{ app.id }}" tabindex="-1" aria-hidden="true">
+                        <div class="modal-dialog modal-lg shadow-lg">
+                            <div class="modal-content border-0">
+                                <div class="modal-header" style="background-color: #1b4d3e; color: white;">
+                                    <h5 class="modal-title">Vendor Submission Detail: {{ app.applicant.username }}</h5>
+                                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                                </div>
+                                <div class="modal-body p-4">
+                                    <h6 class="fw-bold text-success text-uppercase small mb-3">01. Proposal Summary</h6>
+                                    <div class="p-3 bg-light rounded border mb-4" style="white-space: pre-wrap;">{{ app.proposal_summary|default:"No summary provided." }}</div>
+                                    
+                                    <h6 class="fw-bold text-success text-uppercase small mb-3">02. Professional References & Contacts</h6>
+                                    <div class="p-3 bg-light rounded border mb-4" style="white-space: pre-wrap;">{{ app.references_contact|default:"No reference contacts provided." }}</div>
+
+                                    <h6 class="fw-bold text-success text-uppercase small mb-3">03. AI Evaluation Summary</h6>
+                                    <div class="alert alert-info border-0 shadow-sm">
+                                        {{ app.evaluation_feedback }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted">
+                            <i class="bi bi-person-x display-4 d-block mb-3"></i>
+                            No shortlisted candidates found for this tender.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,61 @@
+/* --- KIMATHI BRAND COLORS --- */
+:root {
+    --kimathi-green: #1b4d3e; 
+    --kimathi-gold: #fecb2f;
+    --white: #ffffff;
+    --bg-light: #f8f9fa;
+}
+
+/* Added these so your HTML classes actually work */
+.bg-kimathi {
+    background-color: var(--kimathi-green) !important;
+}
+
+.text-gold {
+    color: var(--kimathi-gold) !important;
+}
+
+/* --- THE HEADER: Applied to the Navbar for consistency --- */
+#tender-header {
+    background-color: var(--kimathi-green) !important;
+    border-bottom: 5px solid var(--kimathi-gold) !important;
+}
+
+#tender-header .nav-link {
+    color: var(--white) !important;
+}
+
+/* --- FORM STYLING --- */
+.card {
+    border: none !important;
+    border-radius: 10px !important;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.1) !important;
+}
+
+.section-title {
+    color: var(--kimathi-green);
+    border-left: 4px solid var(--kimathi-gold);
+    padding-left: 15px;
+    margin-bottom: 20px;
+    font-weight: 700;
+}
+
+.btn-kimathi {
+    background-color: var(--kimathi-green) !important;
+    color: white !important;
+    padding: 12px 30px !important;
+    font-weight: 600 !important;
+    border: none !important;
+}
+
+.btn-kimathi:hover {
+    background-color: #143a2f !important;
+}
+
+/* Error box styling */
+.alert-danger {
+    border: none !important;
+    border-left: 5px solid #dc3545 !important;
+    background-color: #fff5f5 !important;
+    color: #a94442 !important;
+}

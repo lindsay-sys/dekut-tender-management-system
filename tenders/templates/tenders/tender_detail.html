@@ -1,0 +1,119 @@
+{% extends "tenders/base.html" %}
+{% block title %}{{ tender.title }} | DeKUT TMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body p-4">
+                    <h2 class="fw-bold text-dark">{{ tender.title }}</h2>
+                    <p class="text-muted">
+                        <span class="badge bg-light text-dark border me-2">Ref: {{ tender.reference_no }}</span>
+                        <span class="badge bg-light text-dark border">Category: {{ tender.category.name|default:"General" }}</span>
+                    </p>
+                    
+                    <hr>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold"><i class="bi bi-info-circle me-2"></i>Description</h5>
+                        <p class="text-secondary" style="line-height: 1.6;">{{ tender.description|linebreaks }}</p>
+                    </div>
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold text-danger"><i class="bi bi-list-check me-2"></i>Mandatory Eligibility Criteria</h5>
+                        <p class="small text-muted">Failure to provide any of the following will lead to automatic disqualification:</p>
+                        <ul class="list-group list-group-flush border rounded">
+                            <li class="list-group-item d-flex align-items-start bg-light">
+                                <i class="bi bi-check2-square text-success me-3 mt-1"></i>
+                                <span>Valid <strong>Tax Compliance Certificate</strong> from KRA.</span>
+                            </li>
+                            <li class="list-group-item d-flex align-items-start">
+                                <i class="bi bi-check2-square text-success me-3 mt-1"></i>
+                                <span>Certified copy of <strong>Certificate of Incorporation/Registration</strong>.</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0 mb-4 text-center" style="background-color: #1b4d3e;">
+                <div class="card-body">
+                    <h6 class="text-uppercase small mb-2" style="color: #000000; font-weight: 700;">Time Remaining</h6>
+                    {% if tender.status == 'OPEN' and is_open %}
+                        <h3 class="fw-bold mb-0" style="color: #000000 !important;">
+                          {{ tender.time_remaining.days }}d : {{ tender.hours_remaining }}h
+                        </h3>
+                        <p class="small mb-0" style="color: #000000; opacity: 0.8;">Closing: {{ tender.closing_date|date:"M d, Y H:i" }}</p>
+                    {% else %}
+                        <h3 class="fw-bold mb-0" style="color: #000000 !important;">CLOSED</h3>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-body text-center">
+                    <h6 class="fw-bold mb-3">Tender Documents</h6>
+                    {% if tender.document %}
+                        <a href="{{ tender.document.url }}" class="btn btn-outline-danger w-100 py-2" download>
+                            <i class="bi bi-file-earmark-pdf-fill me-2"></i>Download PDF (STD)
+                        </a>
+                    {% else %}
+                        <button class="btn btn-outline-secondary w-100 py-2" disabled>
+                            <i class="bi bi-file-lock-fill me-2"></i>No Document Available
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="fw-bold mb-3 text-center">Submission</h6>
+                    
+                    {% if user.is_staff %}
+                        <div class="alert alert-warning border-0 small text-center mb-0">
+                            <i class="bi bi-shield-lock"></i> Staff accounts cannot apply.
+                        </div> 
+                    {% elif is_open %}
+                        {% if user.is_authenticated %}
+                            {% if user_has_applied %}
+                                <div class="alert alert-success text-center mb-0">
+                                    <i class="bi bi-check-all"></i> Application Submitted
+                                </div>
+                            {% elif not profile_complete %}
+                                <div class="alert alert-warning border-0 shadow-sm text-center mb-0">
+                                    <i class="bi bi-exclamation-triangle-fill d-block fs-4 mb-2"></i>
+                                    <p class="small fw-bold mb-2">Profile Incomplete</p>
+                                    <p class="x-small text-muted mb-3" style="font-size: 0.75rem;">You must provide all business and payment details before applying.</p>
+                                    <a href="{% url 'profile' %}" class="btn btn-dark btn-sm w-100">Update Profile</a>
+                                </div>
+                            {% else %}
+                                <a href="{% url 'apply_tender' tender.id %}" class="btn w-100 py-3 fw-bold shadow-sm" style="background-color: #1b4d3e; color: white;">
+                                    Apply for this Tender
+                                </a>
+                            {% endif %}
+                        {% else %}
+                            <a href="{% url 'login' %}?next={% url 'apply_tender' tender.id %}" class="btn w-100 py-3 fw-bold" style="background-color: #1b4d3e; color: white;">
+                                Login to Apply
+                            </a>
+                        {% endif %}
+                    {% else %}
+                        <div class="alert alert-secondary text-center mb-0">
+                            Submission Period Ended
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="mt-4 p-3 bg-light rounded border border-dashed">
+                <p class="mb-1 small"><strong>Opening Date:</strong> {{ tender.opening_date|date:"M d, Y" }}</p>
+                <p class="mb-1 small"><strong>Status:</strong> 
+                    <span class="text-success fw-bold">{{ tender.get_status_display }}</span>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

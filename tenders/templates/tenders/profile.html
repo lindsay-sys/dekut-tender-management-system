@@ -1,0 +1,244 @@
+{% extends "tenders/base.html" %}
+{% load widget_tweaks %}
+
+{% block title %}Vendor Profile | DeKUT TMS{% endblock %}
+
+{% block content %}
+<div class="container my-5" style="max-width: 950px;">
+    <div class="mb-4 d-flex align-items-center">
+        <div class="bg-success text-white p-3 rounded-3 me-3">
+            <i class="bi bi-person-badge-fill fs-3"></i>
+        </div>
+        <div>
+            <h3 class="fw-bold mb-0">Vendor Profile</h3>
+            <p class="text-muted">Update your details for auto-shortlisting and payments.</p>
+        </div>
+    </div>
+
+    <form method="post" enctype="multipart/form-data" novalidate>
+        {% csrf_token %}
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-success"><i class="bi bi-person-check me-2"></i>Personal Identification</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-8">
+                        <div class="mb-3">
+                            <label class="form-label fw-semibold">Full Official Name (As per ID)</label>
+                            {% render_field form.full_name class="form-control" %}
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">National ID Number</label>
+                                {% render_field form.id_number class="form-control" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Personal Contact Number</label>
+                                {% render_field form.contact_phone class="form-control" %}
+                                <small class="text-muted">For official calls and project updates.</small>
+                            </div>
+                        </div>
+                        <div class="mb-0">
+                            <label class="form-label fw-semibold">Home / Physical Address</label>
+                            {% render_field form.home_address class="form-control" %}
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Passport Photo</label>
+                        <div class="border rounded p-3 text-center bg-light">
+                            {% if profile.passport_photo %}
+                                <img src="{{ profile.passport_photo.url }}" class="img-thumbnail mb-2" style="max-height: 120px;">
+                            {% endif %}
+                            {% render_field form.passport_photo class="form-control form-control-sm" %}
+                            <small class="text-muted d-block mt-2">Upload a clear JPG or PNG photo.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-success"><i class="bi bi-building me-2"></i>Company Identity</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Business Name (Legal)</label>
+                        {% render_field form.business_name class="form-control" %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Business Registration No.</label>
+                        {% render_field form.business_reg_no class="form-control" %}
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">KRA PIN</label>
+                        {% render_field form.kra_pin class="form-control" %}
+                    </div>
+                    <div class="col-12 mt-4">
+                        <label class="form-label fw-semibold">Tax Compliance Certificate (PDF)</label>
+                        <div class="border rounded p-3 bg-light compliance-container">
+                            {% if profile.tax_compliance_cert %}
+                                <div class="mb-3">
+                                    <a href="{{ profile.tax_compliance_cert.url }}" target="_blank" class="btn btn-success btn-sm px-3 rounded-pill">
+                                        <i class="bi bi-file-earmark-check me-1"></i> View Current Document
+                                    </a>
+                                </div>
+                            {% endif %}
+                            {% render_field form.tax_compliance_cert class="form-control" %}
+                            <small class="text-muted mt-2 d-block">Upload a valid KRA certificate for verification.</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-success"><i class="bi bi-wallet2 me-2"></i>Contact & Payment Details</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="row g-4">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Official Email Address</label>
+                        {% render_field form.email class="form-control" %}
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="p-3 bg-light border rounded">
+                            <label class="form-label fw-bold text-dark">Preferred Disbursement Method</label>
+                            {% render_field form.payment_mode class="form-select border-success shadow-sm" %}
+                            <div class="form-text mt-2">
+                                <i class="bi bi-info-circle"></i> We support M-Pesa (B2C/B2B), Direct Bank Transfer, and PayPal.
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 payment-group" id="phone-group">
+                        <label class="form-label fw-semibold text-success"><i class="bi bi-phone"></i> M-Pesa Payment Number</label>
+                        {% render_field form.phone_no class="form-control" %}
+                        <small class="text-muted">Registered M-Pesa phone number for Individual payments.</small>
+                    </div>
+
+                    <div class="col-md-12 payment-group" id="till-group">
+                        <label class="form-label fw-semibold text-danger"><i class="bi bi-shop"></i> Business Till/Paybill Number</label>
+                        {% render_field form.till_number class="form-control" %}
+                        <small class="text-muted">For disbursement to your business shortcode.</small>
+                    </div>
+
+                    <div class="col-md-12 payment-group" id="bank-group">
+                        <div class="row g-3 p-3 border rounded bg-white border-success">
+                            <h6 class="fw-bold mb-2">Bank Account Details</h6>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Bank Name</label>
+                                {% render_field form.bank_name class="form-control" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Branch Name</label>
+                                {% render_field form.bank_branch class="form-control" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Account Number</label>
+                                {% render_field form.bank_account_no class="form-control" %}
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold">Account Holder Name</label>
+                                {% render_field form.bank_account_name class="form-control" %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12 payment-group" id="paypal-group">
+                        <label class="form-label fw-semibold text-primary"><i class="bi bi-paypal"></i> PayPal Email Address</label>
+                        {% render_field form.paypal_email class="form-control" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm border-0 mb-4">
+            <div class="card-header bg-white py-3">
+                <h5 class="mb-0 fw-bold text-success"><i class="bi bi-tools me-2"></i>Areas of Expertise</h5>
+            </div>
+            <div class="card-body p-4">
+                <div class="skills-grid mb-4">
+                    {{ form.skills }}
+                </div>
+
+                <div class="mb-4" id="custom-skills-wrapper" style="display:none;">
+                    <label class="form-label fw-semibold text-muted small">Specify Other Expertise</label>
+                    {% render_field form.custom_skills class="form-control" %}
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <label class="form-label fw-semibold">Years of Experience</label>
+                        {% render_field form.experience_years class="form-control" %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end gap-2 mt-4 pb-5">
+            <a href="{% url 'index' %}" class="btn btn-outline-secondary px-4">Cancel</a>
+            <button type="submit" class="btn btn-success px-5 fw-bold">
+                <i class="bi bi-save-fill me-2"></i>Save My Profile
+            </button>
+        </div>
+    </form>
+</div>
+
+<style>
+    .skills-grid ul {
+        list-style: none; padding: 0;
+        display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px;
+    }
+    .skills-grid li {
+        background: #ffffff; padding: 12px; border-radius: 10px; border: 1px solid #e0e0e0; transition: all 0.2s;
+    }
+    .skills-grid li:hover { border-color: #198754; background: #f0fff4; }
+    .skills-grid input[type="checkbox"] { margin-right: 12px; transform: scale(1.2); }
+    .compliance-container br, .compliance-container a[href^="/media/"] { display: none !important; }
+    .payment-group { display: none; } /* Hidden by default, shown via JS */
+</style>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const modeSelect = document.querySelector('select[name="payment_mode"]');
+        const groups = {
+            'INDIVIDUAL': document.getElementById('phone-group'),
+            'BUSINESS': document.getElementById('till-group'),
+            'BANK': document.getElementById('bank-group'),
+            'PAYPAL': document.getElementById('paypal-group')
+        };
+
+        function togglePaymentFields() {
+            Object.values(groups).forEach(group => {
+                if(group) group.style.display = 'none';
+            });
+            const activeGroup = groups[modeSelect.value];
+            if (activeGroup) activeGroup.style.display = 'block';
+        }
+
+        const wrapper = document.getElementById("custom-skills-wrapper");
+        function toggleOther() {
+            let otherChecked = false;
+            document.querySelectorAll('.skills-grid label').forEach(label => {
+                if (label.innerText.trim().toLowerCase() === "other") {
+                    const cb = document.getElementById(label.getAttribute('for'));
+                    if (cb && cb.checked) otherChecked = true;
+                }
+            });
+            wrapper.style.display = otherChecked ? "block" : "none";
+        }
+
+        modeSelect.addEventListener("change", togglePaymentFields);
+        document.querySelector('.skills-grid').addEventListener("change", toggleOther);
+
+        togglePaymentFields();
+        toggleOther();
+    });
+</script>
+{% endblock %}

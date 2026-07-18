@@ -1,0 +1,80 @@
+{% extends "tenders/base.html" %}
+{% block title %}My Applications | DeKUT TMS{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="fw-bold"><i class="bi bi-file-earmark-check text-success"></i> My Applications</h2>
+        <span class="badge bg-secondary p-2">{{ applications.count }} Active Submissions</span>
+    </div>
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4">Reference</th>
+                            <th>Tender Title</th>
+                            <th>Submitted On</th>
+                            <th>Bid Amount</th>
+                            <th>Status & Portal</th>
+                            <th class="text-end pe-4">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for app in applications %}
+                        <tr>
+                            <td class="ps-4 fw-bold text-primary">{{ app.tender.reference_no }}</td>
+                            <td>{{ app.tender.title }}</td>
+                            <td>{{ app.submitted_at|date:"M d, Y" }}</td>
+                            <td>KES {{ app.proposed_amount|floatformat:2 }}</td>
+                            <td>
+                                {% if app.status == 'ACCEPTED' %}
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Awarded</span>
+                                    
+                                    {# Only show portal if project is ACTIVE, PENDING_PAYMENT, or COMPLETED (but not CLOSED) #}
+                                    {% if app.project and app.project.status != 'CLOSED' %}
+                                        <a href="{% url 'project_portal' app.project.id %}" class="btn btn-sm btn-primary ms-2 shadow-sm">
+                                            <i class="bi bi-kanban"></i> Open Project Portal
+                                        </a>
+                                    {% elif app.project.status == 'CLOSED' %}
+                                        <span class="badge bg-secondary ms-2">Archived</span>
+                                    {% else %}
+                                        <span class="text-muted small ms-2 italic">Initializing portal...</span>
+                                    {% endif %}
+
+                                {% elif app.status == 'SHORTLISTED' %}
+                                    <span class="badge bg-info text-dark"><i class="bi bi-person-check"></i> Shortlisted</span>
+                                
+                                {% elif app.status == 'REVIEWED' %}
+                                    <span class="badge bg-primary"><i class="bi bi-search"></i> Reviewed</span>
+
+                                {% elif app.status == 'REJECTED' %}
+                                    <span class="badge bg-danger">Not Successful</span>
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">Pending Review</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end pe-4">
+                                <a href="{% url 'tender_detail' app.tender.id %}" class="btn btn-sm btn-outline-secondary">
+                                    <i class="bi bi-eye"></i> Details
+                                </a>
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-inbox display-4 d-block mb-3"></i>
+                                <p>You have no active applications. Check "Tender History" for closed projects.</p>
+                                <a href="{% url 'tender_list' %}" class="btn btn-success">Browse Open Tenders</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

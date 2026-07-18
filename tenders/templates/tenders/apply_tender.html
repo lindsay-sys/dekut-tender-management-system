@@ -1,0 +1,104 @@
+{% extends "tenders/base.html" %}
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm border-0">
+                <div class="card-header p-4" style="background-color: #1b4d3e;">
+                    <h3 class="mb-0" style="color: #ffffff !important; font-weight: 700;">Tender Application Submission</h3>
+                    <p class="mb-0 small" style="color: #fecb2f !important; font-weight: 600;">Ref: {{ tender.reference_no }} | {{ tender.title }}</p>
+                </div>
+                
+                <form method="post" enctype="multipart/form-data" class="card-body p-4">
+                    {% csrf_token %}
+                    
+                    <div class="alert alert-warning border-0 shadow-sm mb-4">
+                        <h6 class="fw-bold"><i class="fas fa-exclamation-triangle me-2"></i>Document Upload Requirements</h6>
+                        <p class="small mb-0">
+                            Please ensure that **Technical Proposal**, **Financial Schedule**, and **Experience Proof** are all uploaded in **PDF format**.
+                        </p>
+                    </div>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3" style="color: #1b4d3e;">01. Financial Proposal</h5>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label fw-semibold">Proposed Bid Amount (KES)</label>
+                                {{ form.proposed_amount }}
+                                <div class="form-text text-danger">Note: Your Bid should not exceed KES {{ tender.budget_max }} </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3" style="color: #1b4d3e;">02. Completion Timeline</h5>
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label fw-semibold">Estimated Duration (Weeks)</label>
+                                {{ form.timeline_weeks }}
+                                <div class="form-text">The expected project timeline is {{ tender.max_weeks_allowed }} weeks.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3" style="color: #1b4d3e;">03. Value Proposition</h5>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Executive Summary</label>
+                            {{ form.proposal_summary }}
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3" style="color: #1b4d3e;">04. Required Bid Documents & Summaries</h5>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light h-100">
+                                    <label class="form-label fw-bold text-dark">Technical Proposal (PDF)</label>
+                                    {{ form.technical_proposal }}
+                                    <div class="mt-3">
+                                        <label class="form-label fw-semibold small" style="color: #1b4d3e;">Technical Specs </label>
+                                        {{ form.technical_specs }}
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="p-3 border rounded bg-light h-100">
+                                    <label class="form-label fw-bold text-dark">Financial Schedule (PDF)</label>
+                                    {{ form.financial_schedule }}
+                                    <div class="mt-3">
+                                        <label class="form-label fw-semibold small" style="color: #1b4d3e;">Financial Breakdown</label>
+                                        {{ form.financial_summary_text }}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-5">
+                        <h5 class="fw-bold border-bottom pb-2 mb-3" style="color: #1b4d3e;">05. Experience Verification</h5>
+                        <div class="p-3 border rounded bg-light">
+                            <label class="form-label fw-bold text-dark">Experience Proof (PDF)</label>
+                            {{ form.experience_proof }}
+                        </div>
+                    </div>
+
+                    <div class="p-4 border rounded border-warning bg-light mb-4">
+                        <div class="form-check">
+                            {{ form.declaration_accepted }}
+                            <label class="form-check-label fw-bold ms-2" for="{{ form.declaration_accepted.id_for_label }}">
+                                I certify that the information provided is true and accurate.
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-4">
+                        <a href="{% url 'tender_detail' tender.id %}" class="btn btn-outline-secondary px-4">Cancel</a>
+                        <button type="submit" class="btn btn-lg px-5 shadow-sm" style="background-color: #1b4d3e; color: white;">Submit Official Bid</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

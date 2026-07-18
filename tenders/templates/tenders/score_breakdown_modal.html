@@ -1,0 +1,55 @@
+<div class="modal-header bg-dark text-white">
+    <h5 class="modal-title">Evaluation Breakdown: {{ app.applicant.username }}</h5>
+</div>
+<div class="modal-body">
+    <table class="table table-bordered">
+        <thead class="table-light">
+            <tr>
+                <th>Criteria</th>
+                <th>Weight</th>
+                <th>Score</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>Technical Specs Match</td>
+                <td>35%</td>
+                <td class="fw-bold">{{ tech }}</td>
+            </tr>
+            <tr>
+                <td>Price Competitiveness</td>
+                <td>20%</td>
+                <td class="fw-bold text-primary">{{ price }}</td>
+            </tr>
+            <tr>
+                <td>Integrity (Financial Doc Match)</td>
+                <td>10%</td>
+                <td class="fw-bold">{{ integrity }}</td>
+            </tr>
+            <tr>
+                <td>Industry Experience</td>
+                <td>20%</td>
+                <td class="fw-bold">{{ experience }}</td>
+            </tr>
+            <tr>
+                <td>Project Timeline</td>
+                <td>10%</td>
+                <td class="fw-bold">{{ timeline }}</td>
+            </tr>
+            <tr>
+                <td>Vendor Reputation</td>
+                <td>5%</td>
+                <td class="fw-bold">{{ reputation }}</td>
+            </tr>
+        </tbody>
+        <tfoot class="table-success">
+            <tr>
+                <th colspan="2">Final Weighted Score</th>
+                <th class="h4">{{ total }}%</th>
+            </tr>
+        </tfoot>
+    </table>
+    <div class="alert alert-info mt-3">
+        <strong>Admin Note:</strong> Final score calculated via Automated Procurement Engine using Phase 2 criteria.
+    </div>
+</div>

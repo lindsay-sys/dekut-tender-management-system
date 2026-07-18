@@ -1,0 +1,103 @@
+{% extends "tenders/base.html" %}
+{% block title %}Create Tender | DeKUT TMS{% endblock %}
+
+{% block content %}
+<div class="container mt-4" style="max-width: 900px;">
+    <div class="card shadow-sm border-0">
+        <div class="card-header bg-kimathi text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-file-earmark-plus"></i> Create New Tender
+            </h5>
+        </div>
+        
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data" novalidate>
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                   <div class="alert alert-danger">
+                    {% for error in form.non_field_errors %}
+                      {{ error }}
+                    {% endfor %}
+                   </div>
+                {% endif %}
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Reference No.</label>
+                        {{ form.reference_no }}
+                        {% for e in form.reference_no.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Title</label>
+                        {{ form.title }}
+                        {% for e in form.title.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label">Opening date</label>
+                        {{ form.opening_date }}
+                        {% for e in form.opening_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label">Closing date</label>
+                        {{ form.closing_date }}
+                        {% for e in form.closing_date.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    
+                    <div class="col-md-6">
+                        <label class="form-label fw-bold text-dark">Target Category (Phase 1 Filter)</label>
+                        {{ form.category }}
+                        <div class="form-text">Only vendors with this expertise in their profile can apply.</div>
+                        {% for e in form.category.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Maximum Budget (KES)</label>
+                        {{ form.budget_max }}
+                        {% for e in form.budget_max.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Min. Years Experience Required</label>
+                        {{ form.min_years_experience }}
+                        {% for e in form.min_years_experience.errors %}<div class="text-danger small">{{ e }}</div> {% endfor %}
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Max Timeline Allowed (Weeks)</label>
+                        {{ form.max_weeks_allowed }}
+                        {% for e in form.max_weeks_allowed.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold">General Description</label>
+                        {{ form.description }}
+                        {% for e in form.description.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+
+                    <div class="col-12">
+                        <label class="form-label fw-semibold text-primary">Mandatory Technical Keywords (Automated Scoring)</label>
+                        {{ form.mandatory_keywords }}
+                        <div class="form-text text-muted">Separate with commas (e.g., <b>iCore7, 16GB RAM, SSD</b>). These are matched against vendor specs for points.</div>
+                        {% for e in form.mandatory_keywords.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                    
+                    <div class="col-md-12">
+                        <label class="form-label">Attach Tender Document (optional)</label>
+                        {{ form.document }}
+                        {% for e in form.document.errors %}<div class="text-danger small">{{ e }}</div>{% endfor %}
+                    </div>
+                </div>
+                
+                <div class="mt-4 d-flex justify-content-end gap-2">
+                    <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary ">Cancel</a>
+                    <button type="submit" class="btn btn-kimathi">Create Tender</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

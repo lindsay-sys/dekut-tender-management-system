@@ -1,0 +1,24 @@
+Cover Letter 
+Willy Lindsay Onyango Nairobi, Kenya | 0115259250 | willyonyango82@gmail.com
+
+May 18, 2026
+
+Human Resources Department Ligue HMC coopérative s.c.
+
+82, Route d'Arlon, L-8301
+
+Capellen, Luxembourg
+
+Subject: Application for Information Technology Internship Dear Hiring Manager,
+
+I am writing to express my strong interest in the Information Technology Internship position at Ligue HMC. As an Information Technology graduand from Dedan Kimathi University of Technology, I have spent my academic career specializing in backend development, relational database design, and building web-based systems designed to streamline institutional workflows. I am deeply motivated by Ligue HMC’s profound impact on the professional and social inclusion of individuals with intellectual disabilities, and I would be privileged to contribute to the digital infrastructure that supports your vocational training networks, sheltered workshops, and day-care centers.
+
+What draws me most to Ligue HMC is the sheer diversity of your cooperative operations. Balancing specialized retail shops, regional artisan markets, residential structures, and professional integration programs requires robust, seamless, and highly dependable data systems. I am eager to apply my technical skillset to ensure that your administration, staff, and beneficiaries have access to highly efficient software solutions, minimizing operational friction so your team can focus fully on its core social mission.
+
+My technical background aligns cleanly with the demands of managing database-driven applications. During my studies, I engineered a comprehensive Tender Management System utilizing Python, Django, and MySQL, which successfully automated online applications, vendor tracking, shortlisting, and payment workflows. Additionally, I developed a Parking Lot Management System focused on automated slot allocation and time-based billing logic using JavaScript and MySQL. These projects honed my capacity to translate complex, multi-tiered institutional requirements into clean, manageable, and secure code—a competency I look forward to bringing to your IT department.
+
+I am highly eager to bring my skills in Python, Django, and database management to Ligue HMC, while gaining valuable international industry experience under the guidance of your professional team. Thank you for your time, consideration, and dedication to social equity. I welcome the opportunity to discuss how my technical preparation can support your digital systems during an interview.
+
+Yours faithfully,
+
+Willy Lindsay Onyango

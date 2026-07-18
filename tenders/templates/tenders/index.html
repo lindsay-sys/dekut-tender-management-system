@@ -1,0 +1,90 @@
+{% extends "tenders/base.html" %}
+{% block title %}Home | DeKUT Tender System{% endblock %}
+
+{% block content %}
+
+
+<div class="hero-section text-center text-white mb-5 py-5 rounded"
+     style="background: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.4)),
+             url('https://images.unsplash.com/photo-1520607162513-77705c0f0d4a?auto=format&fit=crop&w=1600&q=80') center/cover;">
+
+  <h1 class="display-5 fw-bold mb-3">
+    Welcome to DeKUT Tender Management System
+  </h1>
+
+
+  <p class="lead mb-4">
+    A centralized platform for transparent tender advertisement, application and evaluation.
+  </p>
+
+  <a href="{% url 'tender_list' %}" class="btn btn-warning btn-lg fw-bold px-4 py-2">
+    View open Tenders
+  </a>
+
+</div>
+
+<div class="container">
+
+    <h2 class="text-center fw-bold mb-4">Why Use This System?</h2>
+
+    <div class="row g-4">
+
+     <div class="col-md-4">
+
+       <div class="card feature-card h-100 shadow-sm border-0">
+
+         <div class="card-body text-center p-4">
+
+          <div class="mb-3">
+            <i class="bi bi-shield-check text-kimathi fs-1"></i>
+          </div>
+          
+          
+        <h5 class="fw-bold mb-2">Transparent Tenders</h5>
+        <p class="text-muted">
+          All tenders listed openly for fairness and accountability.
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-md-4">
+    <div class="card feature-card h-100 shadow-sm border-0">
+      <div class="card-body text-center p-4">
+
+        <div class="mb-3">
+          <i class="bi bi-file-earmark-text text-kimathi fs-1"></i>
+        </div>
+
+        <h5 class="card-title">Easy Application</h5>
+        <p class="text-muted">
+          Apply for tenders quickly using your personalised dashboard.
+        </p>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="col-md-4">
+    <div class="card feature-card h-100 shadow-sm border-0">
+      <div class="card-body text-center p-4">
+
+        <div class="mb-3">
+          <i class="bi bi-people text-kimathi fs-1"></i>
+        </div>
+
+        <h5 class="fw-bold mb-2">
+          Vendor/Supplier Management
+        </h5>
+        <p class="text-muted">
+          Track and rate vendors to ensure quality service delivery.
+        </p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>  
+
+{% endblock %}

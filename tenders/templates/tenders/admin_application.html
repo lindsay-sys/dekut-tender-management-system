@@ -1,0 +1,152 @@
+{% extends "tenders/base.html" %}
+{% block title %}Applications — Admin{% endblock %}
+
+{% block content %}
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3><i class="bi bi-cpu-fill text-primary"></i> Automated Procurement Engine</h3>
+        <a href="{% url 'admin_dashboard' %}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-arrow-left"></i> Back to Dashboard
+        </a>
+    </div>
+    
+    {% for tender in tenders %}
+    <div class="card mb-5 shadow-sm" style="border-color: #1b4d3e;">
+        <div class="card-header d-flex justify-content-between align-items-center" style="background-color: #1b4d3e; color: white;">
+            <div>
+                <h5 class="mb-0">{{ tender.reference_no }} - {{ tender.title }}</h5>
+                <small style="color: #fecb2f;">
+                    Budget Max: KES {{ tender.budget_max|floatformat:2 }} | 
+                    Min Exp: {{ tender.min_years_experience }} yrs | 
+                    Status: <span class="badge bg-light text-dark">{{ tender.get_status_display }}</span>
+                </small>
+            </div>
+            
+            <div class="btn-group">
+                {% if tender.status == 'OPEN' or tender.status == 'CLOSED' %}
+                    <a href="{% url 'run_phase_1' tender.id %}"
+                       class="btn btn-warning btn-sm fw-bold shadow-sm me-1"
+                       onclick="return confirm('Run Phase 1: Filter vendors by eligibility? ')">
+                         <i class="bi bi-funnel-fill"></i> Run Phase 1
+                    </a>
+                    
+                    <a href="{% url 'run_phase_2' tender.id %}"
+                       class="btn btn-primary btn-sm fw-bold shadow-sm"
+                       onclick="return confirm('Run Phase 2: Calculate scores and Award? ')">
+                        <i class="bi bi-lightning-charge-fill"></i> Run Phase 2
+                    </a>
+                {% elif tender.status == 'AWARDED' %}
+                    <span class="badge bg-success py-2 px-3">
+                        <i class="bi bi-check-circle-fill"></i> CONTRACT AWARDED
+                    </span>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="card-body p-0">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th class="ps-3">Status</th>
+                        <th>Rank / Score</th> 
+                        <th>Bid Amount</th>
+                        <th>Applicant (Exp)</th>
+                        <th>Phase 1/2 Feedback</th>
+                        <th class="text-end pe-3">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in tender.applications.all|dictsortreversed:"automated_score" %}
+                    <tr class="{% if app.status == 'ACCEPTED' %}table-success{% elif app.status == 'REJECTED' %}table-light text-muted{% endif %}">
+                        <td class="ps-3">
+                            <span class="badge {% if app.status == 'ACCEPTED' %}bg-primary{% elif app.status == 'REJECTED' %}bg-danger{% elif app.status == 'REVIEWED' %}bg-info{% else %}bg-warning text-dark{% endif %}">
+                                {{ app.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            {% if app.automated_score > 0 %}
+                                <div class="fw-bold text-primary">{{ app.automated_score }}%</div>
+                            {% else %}
+                                <span class="text-muted small">N/A</span>
+                            {% endif %}
+                        </td>
+                        <td class="fw-bold">
+                            KES {{ app.proposed_amount|floatformat:2 }}
+                            {% if app.proposed_amount > tender.budget_max %}
+                                <i class="bi bi-exclamation-triangle-fill text-danger" title="Exceeds Budget"></i>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong>{{ app.applicant.username }}</strong> 
+                            <span class="badge bg-secondary ms-1">{{ app.applicant.vendorprofile.experience_years }} yrs</span>
+                        </td>
+                        <td>
+                            {% if app.evaluation_feedback %}
+                                <small class="text-wrap d-block text-danger" style="max-width: 300px; font-size: 0.85rem; line-height: 1.2;">
+                                    {{ app.evaluation_feedback }}
+                                </small>
+                            {% else %}
+                                <span class="text-muted small">Verified/Shortlisted</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end pe-3">
+                            {% if app.automated_score > 0 %}
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-info" 
+                                        onclick="loadScorecard({{ app.id }})">
+                                    <i class="bi bi-eye"></i> View
+                                </button>
+                            {% else %}
+                                <button type="button" 
+                                        class="btn btn-sm btn-outline-secondary" 
+                                        disabled 
+                                        title="Phase 2 must be run to view breakdown">
+                                    <i class="bi bi-eye-slash"></i> View
+                                </button>
+                            {% endif %}
+                            </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="6" class="text-center py-4">No applications.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% empty %}
+    <div class="alert alert-info text-center">No Tenders found.</div>
+    {% endfor %} 
+</div>
+
+<div class="modal fade" id="scorecardModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content" id="scorecard-content">
+            <div class="modal-body text-center p-5">
+                <div class="spinner-border text-primary" role="status"></div>
+                <p class="mt-2">Calculating Audit Trail...</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function loadScorecard(appId) {
+    var modalElement = document.getElementById('scorecardModal');
+    var myModal = new bootstrap.Modal(modalElement);
+    myModal.show();
+
+    fetch(`/application/${appId}/score-details/`)
+        .then(response => {
+            if (!response.ok) throw new Error('Not found');
+            return response.text();
+        })
+        .then(html => {
+            document.getElementById('scorecard-content').innerHTML = html;
+        })
+        .catch(error => {
+            document.getElementById('scorecard-content').innerHTML = 
+                '<div class="modal-body text-danger">Error loading breakdown.</div>';
+        });
+}
+</script>
+{% endblock %}

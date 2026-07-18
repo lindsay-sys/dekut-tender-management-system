@@ -1,0 +1,86 @@
+{% extends "tenders/base.html" %}
+{% block title %}Rate Vendor Performance | DeKUT TMS{% endblock %}
+
+{% block content %}
+<div class="container my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-7">
+            <div class="text-center mb-4">
+                <div class="display-6 text-success mb-2"><i class="bi bi-patch-check-fill"></i></div>
+                <h2 class="fw-bold">Project Completion Review</h2>
+                <p class="text-muted">Payment to <strong>{{ vendor.full_name }}</strong> was successful. Please rate their service to finalize the archive process.</p>
+            </div>
+
+            <div class="card border-0 shadow-lg">
+                <div class="card-header py-3 text-white text-center" style="background-color: #1b4d3e;">
+                    <h5 class="mb-0">Reference: {{ tender.reference_no }}</h5>
+                </div>
+                <div class="card-body p-5">
+                    <form method="post">
+                        {% csrf_token %}
+                        
+                        <div class="text-center mb-5">
+                            <label class="form-label fw-bold d-block mb-3">How would you rate the quality of work?</label>
+                            <div class="star-rating">
+                                <input type="radio" id="5-stars" name="score" value="5" required />
+                                <label for="5-stars" class="star"><i class="bi bi-star-fill"></i></label>
+                                
+                                <input type="radio" id="4-stars" name="score" value="4" />
+                                <label for="4-stars" class="star"><i class="bi bi-star-fill"></i></label>
+                                
+                                <input type="radio" id="3-stars" name="score" value="3" />
+                                <label for="3-stars" class="star"><i class="bi bi-star-fill"></i></label>
+                                
+                                <input type="radio" id="2-stars" name="score" value="2" />
+                                <label for="2-stars" class="star"><i class="bi bi-star-fill"></i></label>
+                                
+                                <input type="radio" id="1-star" name="score" value="1" />
+                                <label for="1-star" class="star"><i class="bi bi-star-fill"></i></label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label fw-semibold">Additional Feedback (Optional)</label>
+                            <textarea name="review" class="form-control" rows="4" placeholder="Mention strengths or areas for improvement..."></textarea>
+                        </div>
+
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-success btn-lg fw-bold py-3 shadow-sm">
+                                Submit Review & Archive Project
+                            </button>
+                            <p class="text-center text-muted small mt-3">
+                                <i class="bi bi-info-circle"></i> This rating will be visible to other admins during future award selections.
+                            </p>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Professional Star Rating CSS */
+    .star-rating {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: center;
+        gap: 10px;
+    }
+    .star-rating input { display: none; }
+    .star-rating label {
+        font-size: 2.5rem;
+        color: #e9ecef;
+        cursor: pointer;
+        transition: color 0.2s ease-in-out;
+    }
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+        color: #fecb2f; /* DeKUT Gold */
+    }
+    .card { border-radius: 15px; }
+    .btn-success { background-color: #1b4d3e; border: none; }
+    .btn-success:hover { background-color: #143a2f; }
+</style>
+{% endblock %}

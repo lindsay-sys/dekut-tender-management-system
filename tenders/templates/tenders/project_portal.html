@@ -1,0 +1,242 @@
+{% extends "tenders/base.html" %}
+
+{% block title %}Project Portal | {{ project.tender.title }}{% endblock %}
+
+{% block content %}
+<div class="container pb-5">
+    <div class="row align-items-center mb-4">
+        <div class="col-md-8">
+            <nav aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item"><a href="{% url 'index' %}">Home</a></li>
+                    <li class="breadcrumb-item active">Project Portal</li>
+                </ol>
+            </nav>
+            <h1 class="fw-bold text-dark">{{ project.tender.title }}</h1>
+            <p class="text-muted">
+                <i class="bi bi-person-badge"></i> Vendor: <strong>{{ project.awarded_to.username }}</strong> | 
+                <i class="bi bi-tag"></i> Ref: {{ project.tender.reference_no }}
+            </p>
+        </div>
+        <div class="col-md-4 text-md-end">
+            <div class="p-3 bg-light rounded border shadow-sm">
+                <span class="small text-muted d-block text-uppercase fw-bold">Current Project Status</span>
+                <span class="h5 mb-0 {% if project.status == 'ACTIVE' %}text-primary{% elif project.status == 'COMPLETED' or project.status == 'CLOSED' %}text-success{% else %}text-warning{% endif %}">
+                    <i class="bi bi-record-circle-fill"></i> {{ project.get_status_display }}
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-primary text-white">
+                <div class="card-body">
+                    <small class="text-uppercase opacity-75">Total Contract Value</small>
+                    <h3 class="fw-bold mb-0">KES {{ project.contract_value|floatformat:2 }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-success text-white">
+                <div class="card-body">
+                    <small class="text-uppercase opacity-75">Advance Paid (10%)</small>
+                    <h3 class="fw-bold mb-0">
+                        {% if project.is_advance_paid %}
+                            KES {{ advance_value|floatformat:2 }}
+                        {% else %}
+                            KES 0.00
+                        {% endif %}
+                    </h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm bg-dark text-white">
+                <div class="card-body">
+                    <small class="text-uppercase opacity-75">Work Progress</small>
+                    <h3 class="fw-bold mb-0">{{ progress|floatformat:0 }}%</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card shadow-sm border-0 mb-4">
+                <div class="card-header bg-white py-3 border-bottom d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0 fw-bold"><i class="bi bi-list-task text-primary me-2"></i>Milestone Breakdown</h5>
+                </div>
+                <div class="card-body">
+                    {% for task in tasks %}
+                    <div class="card mb-3 {% if task.is_finished %}border-success bg-light{% elif task.status == 'REVISION' %}border-danger{% elif task.status == 'REVIEW' %}border-info{% else %}border-start border-primary border-4{% endif %}">
+                        <div class="card-body">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div class="w-75">
+                                    <h6 class="fw-bold mb-1 {% if task.is_finished %}text-success text-decoration-line-through{% endif %}">
+                                        {{ task.title }}
+                                    </h6>
+                                    <p class="small text-muted mb-2">{{ task.description }}</p>
+
+                                    {% if task.status == 'REVISION' and task.admin_feedback %}
+                                    <div class="alert alert-danger py-2 px-3 small mb-2">
+                                        <strong>Feedback:</strong> {{ task.admin_feedback }}
+                                    </div>
+                                    {% endif %}
+                                    
+                                    {% if task.evidence %}
+                                    <a href="{{ task.evidence.url }}" target="_blank" class="btn btn-outline-dark btn-sm mt-1">
+                                        <i class="bi bi-file-earmark-pdf"></i> View Evidence
+                                    </a>
+                                    {% endif %}
+                                </div>
+
+                                <div class="text-end">
+                                    {% if task.is_finished %}
+                                        <span class="badge bg-success mb-2"><i class="bi bi-check-lg"></i> APPROVED</span>
+                                    {% elif task.status == 'REVIEW' %}
+                                        <span class="badge bg-info text-white">UNDER REVIEW</span>
+                                    {% else %}
+                                        <span class="badge bg-warning text-dark">PENDING</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            {% if user == project.awarded_to and not task.is_finished %}
+                                {% if project.is_advance_paid %}
+                                    {% if task.previous_task_completed %}
+                                        <form action="{% url 'upload_evidence' task.id %}" method="POST" enctype="multipart/form-data" class="mt-3">
+                                            {% csrf_token %}
+                                            <div class="input-group input-group-sm">
+                                                <input type="file" name="evidence" class="form-control" required>
+                                                <button class="btn btn-primary" type="submit">Submit Evidence</button>
+                                            </div>
+                                        </form>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="alert alert-warning py-2 px-3 small mt-3 mb-0">
+                                        <i class="bi bi-lock-fill"></i> <strong>Portal Locked:</strong> Evidence upload will be enabled once the Admin authorizes your 10% mobilization payment.
+                                    </div>
+                                {% endif %}
+                            {% endif %}
+
+                            {% if request.user.is_staff and task.status == 'REVIEW' %}
+                            <div class="mt-3 border-top pt-3">
+                                <a href="{% url 'approve_and_pay_task' task.id %}" class="btn btn-success btn-sm me-2">Approve Milestone</a>
+                                <button class="btn btn-danger btn-sm" data-bs-target="#rejectModal{{ task.id }}" data-bs-toggle="modal">Reject</button>
+                            </div>
+
+                            <div class="modal fade" id="rejectModal{{ task.id }}" tabindex="-1">
+                                <div class="modal-dialog">
+                                    <form action="{% url 'reject_task' task.id %}" method="POST" class="modal-content">
+                                        {% csrf_token %}
+                                        <div class="modal-header"><h5>Reject Evidence</h5></div>
+                                        <div class="modal-body">
+                                            <textarea name="feedback" class="form-control" placeholder="Reason..." required></textarea>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button type="submit" class="btn btn-danger">Confirm Rejection</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            {% if request.user.is_staff and project.status == 'AWAITING_PAYMENT' %}
+            <div class="card mt-4 border-success shadow-sm"> <div class="card-header bg-success text-white"> <h5 class="mb-0 fw-bold">Action Required: Final Settlement</h5>
+            </div>
+            <div class="card-body text-center py-4">
+                <i class="bi bi-cash-stack display-4 text-success mb-3"></i> <h4>Release 90% Balance</h4>
+                <p class="text-muted">All milestones are approved. Click below to trigger the M-Pesa payout of <strong>KES {{ final_balance|floatformat:2 }}</strong>.</p>
+        
+                <a href="{% url 'process_final_90_payout' project.id %}" class="btn btn-success btn-lg px-5 fw-bold">
+                  Process Final Payout
+                </a>
+            </div>
+            </div>
+            {% endif %}
+
+            {% if request.user.is_staff and project.status == 'COMPLETED' %}
+            <div class="card mt-4 border-success shadow-sm">
+                <div class="card-header bg-success text-white">
+                    <h5 class="mb-0 fw-bold">Final Step: Feedback & Archiving</h5>
+                </div>
+                <div class="card-body text-center py-4">
+                    <i class="bi bi-patch-check-fill display-4 text-success mb-3"></i>
+                    <h4>Payment Disbursed Successfully</h4>
+                    <p class="text-muted">The vendor has received the 90% balance. Please rate the vendor to officially close this tender.</p>
+                    <a href="{% url 'close_project_with_rating' project.id %}" class="btn btn-success btn-lg px-5">
+                      Rate Vendor & Close Project
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <div class="col-lg-4">
+            {% if request.user.is_staff and not project.is_advance_paid %}
+            <div class="card border-success shadow-sm mb-4">
+                <div class="card-header bg-success text-white py-3">
+                    <h6 class="mb-0 fw-bold">Action Required: Mobilization</h6>
+                </div>
+                <div class="card-body text-center">
+                    <p class="small text-muted">Authorize the 10% advance to unlock the vendor's portal.</p>
+                    <h5 class="fw-bold text-success">KES {{ advance_value|floatformat:2 }}</h5>
+                    <a href="{% url 'pay_advance_10' project.id %}" class="btn btn-success btn-sm w-100 mt-2">Pay 10% Advance</a>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-dark text-white py-3">
+                    <h6 class="mb-0 fw-bold">Payment Summary</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small">10% Advance:</span>
+                        <span class="small fw-bold {% if project.is_advance_paid %}text-success{% else %}text-danger{% endif %}">
+                            {% if project.is_advance_paid %}Paid{% else %}Pending{% endif %}
+                        </span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-2">
+                        <span class="small">90% Final:</span>
+                        <span class="small fw-bold {% if project.status == 'COMPLETED' or project.status == 'CLOSED' %}text-success{% else %}text-muted{% endif %}">
+                            {% if project.status == 'COMPLETED' or project.status == 'CLOSED' %}Paid{% else %}Pending{% endif %}
+                        </span>
+                    </div>
+                    <hr>
+                    <p class="small mb-0">Contract Total: <span class="fw-bold float-end">KES {{ project.contract_value|floatformat:2 }}</span></p>
+                </div>
+            </div>
+
+            {% if request.user.is_staff and project.status == 'ACTIVE' %}
+            <div class="card border-danger shadow-sm">
+                <div class="card-body p-2">
+                    <button class="btn btn-outline-danger btn-sm w-100" data-bs-toggle="modal" data-bs-target="#abandonModal">
+                        <i class="bi bi-x-circle"></i> Abandon Project
+                    </button>
+                </div>
+            </div>
+
+            <div class="modal fade" id="abandonModal" tabindex="-1">
+                <div class="modal-dialog">
+                    <div class="modal-content">
+                        <div class="modal-header bg-danger text-white"><h5>Abandon Project?</h5></div>
+                        <div class="modal-body">This will permanently close the tender and stop all future payments.</div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                            <a href="{% url 'abandon_project_payout' project.id %}" class="btn btn-danger">Confirm Abandon</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

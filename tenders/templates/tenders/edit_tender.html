@@ -1,0 +1,118 @@
+{% extends "tenders/base.html" %}
+{% load crispy_forms_tags %}
+
+{% block title %}Edit & Re-publish Tender | Admin{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white py-3">
+                    <h5 class="mb-0">
+                        <i class="bi bi-pencil-square me-2"></i>
+                        Edit Tender: {{ tender.reference_no }}
+                    </h5>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="alert border-0 shadow-sm d-flex align-items-center mb-4" style="background-color: #e8f5e9; color: #1b4d3e;">
+                        <i class="bi bi-info-circle-fill fs-4 me-3"></i>
+                        <div>
+                            <strong>Re-publishing Tip:</strong> To move this tender back to the <strong>Open</strong> status for vendors, simply update the <strong>Closing Date</strong> to a future date and save.
+                        </div>
+                    </div>
+
+                    <form method="post" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                {{ form.reference_no|as_crispy_field }}
+                            </div>
+                            <div class="col-md-8 mb-3">
+                                {{ form.title|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.category|as_crispy_field }}
+                            </div>
+                        
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.description|as_crispy_field }}
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.opening_date|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.closing_date|as_crispy_field }}
+                            </div>
+                        </div>
+
+                        <hr class="my-4">
+                        <h6 class="text-muted mb-3">Requirements & Files</h6>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                {{ form.min_years_experience|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                {{ form.min_rating_required|as_crispy_field }}
+                            </div>
+                            <div class="col-md-6">
+                                {{ form.max_weeks_allowed|as_crispy_field }}
+                            </div>
+                            <div class="col-12">
+                                {{ form.mandatory_keywords|as_crispy_field }}
+                            </div>
+                        </div>                      
+
+                        <div class="mb-4">
+                            {{ form.document|as_crispy_field }}
+                            {% if tender.document %}
+                                <small class="text-muted">Current file: <a href="{{ tender.document.url }}" target="_blank">View Uploaded Document</a></small>
+                            {% endif %}
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center mt-5 border-top pt-4">
+                            <a href="{% url 'tender_history' %}" class="btn btn-outline-secondary px-4">
+                                <i class="bi bi-x-circle me-2"></i>Cancel
+                            </a>
+                            <button type="submit" class="btn px-5 shadow-sm text-white" style="background-color: #1b4d3e;">
+                                <i class="bi bi-rocket-takeoff me-2"></i>Save & Re-publish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Styling for Checkbox Group (Required Skills) */
+    #div_id_required_skills .form-check {
+        display: inline-block;
+        margin-right: 15px;
+        background: #f8f9fa;
+        padding: 5px 10px 5px 30px;
+        border-radius: 5px;
+        border: 1px solid #dee2e6;
+        margin-bottom: 10px;
+    }
+    .card { border-radius: 12px; }
+    .card-header { border-radius: 12px 12px 0 0 !important; }
+    
+    /* Hover effect for the Kimathi Green button */
+    .btn[style*="background-color: #1b4d3e"]:hover {
+        background-color: #143a2f !important;
+        color: white !important;
+    }
+</style>
+{% endblock %}

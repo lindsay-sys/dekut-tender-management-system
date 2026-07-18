@@ -1,0 +1,138 @@
+{% extends 'tenders/base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | Tender Management{% endblock %}
+
+{% block content %}
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h3 mb-0 text-gray-800">Tender Management Dashboard</h1>
+    </div>
+
+    <div class="card shadow mb-4">
+        <div class="card-header py-3 bg-dark d-flex justify-content-between align-items-center">
+            <h6 class="m-0 font-weight-bold text-white">Active & Awarded Tenders</h6>
+        </div>
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ref No.</th>
+                            <th>Tender Title</th>
+                            <th>Category</th>
+                            <th>Closing Date</th>
+                            <th>Status</th>
+                            <th class="text-end">Management Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for t in tenders %}
+                        <tr>
+                            <td class="fw-bold text-primary">{{ t.reference_no }}</td>
+                            <td>{{ t.title }}</td>
+                            <td><span class="badge bg-light text-dark border">{{ t.category.name|default:"General" }}</span></td>
+                            <td>
+                                {{ t.closing_date|date:"M d, Y" }}
+                                {% if not t.is_expired and t.status == 'OPEN' %}
+                                    <div class="small text-muted">Ends: {{ t.time_remaining.days }}d left</div>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if t.status == 'AWARDED' %}
+                                    <span class="badge bg-info text-dark"><i class="bi bi-check2-circle me-1"></i> Awarded</span>
+                                {% elif t.is_expired or t.status == 'CLOSED' %}
+                                    <span class="badge bg-danger">Closed</span>
+                                {% elif t.status == 'OPEN' %}
+                                    <span class="badge bg-success">Open</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ t.get_status_display }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="text-end">
+                                {% if t.status == 'AWARDED' %}
+                                    {% if t.project %}
+                                    <a href="{% url 'project_portal' t.project.id %}" class="btn btn-sm btn-success ms-1">
+                                        <i class="bi bi-kanban me-1"></i> View Project
+                                    </a>
+                                    {% endif %}
+                                {% else %}
+                                    {% if t.applications.all %}
+                                        {% if t.has_shortlisted_apps %}
+                                            <a href="{% url 'award_selection' t.id %}" class="btn btn-sm btn-primary ms-1">
+                                                <i class="bi bi-award me-1"></i> Review & Award
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'applications_list' %}" class="btn btn-sm btn-outline-dark ms-1">
+                                                <i class="bi bi-people me-1"></i> Applicants
+                                            </a>
+                                        {% endif %}
+                                    {% else %}
+                                        <button class="btn btn-sm btn-secondary ms-1" disabled>
+                                            <i class="bi bi-clock me-1"></i> No Bids
+                                        </button>
+                                    {% endif %}
+                                {% endif %}
+
+                                {% if t.status != 'AWARDED' %}
+                                <form action="{% url 'tender_action' t.id %}" method="post" class="d-inline ms-1" onsubmit="return confirm('Archive/Cancel this tender?');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="cancel">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Cancel Tender">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="6" class="text-center py-5 text-muted">
+                                <i class="bi bi-folder2-open display-4 d-block mb-2"></i>
+                                No active or awarded tenders found.
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    {% if unfilled_tenders %}
+    <div class="card border-start border-warning border-4 shadow-sm mt-5">
+        <div class="card-body">
+            <h5 class="card-title text-warning fw-bold">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> Tenders with No Applicants
+            </h5>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover border">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Ref</th>
+                            <th>Title</th>
+                            <th>Closed Date</th>
+                            <th class="text-center">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for tender in unfilled_tenders %}
+                        <tr>
+                            <td class="align-middle fw-bold">{{ tender.reference_no }}</td>
+                            <td class="align-middle">{{ tender.title }}</td>
+                            <td class="align-middle text-danger">{{ tender.closing_date|date:"M d, Y" }}</td>
+                            <td class="text-center">
+                                <a href="{% url 'tender_history' %}" class="btn btn-danger btn-sm">
+                                    <i class="bi bi-archive me-1"></i> View Archive
+                                </a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

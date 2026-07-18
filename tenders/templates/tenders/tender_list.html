@@ -1,0 +1,69 @@
+{% extends 'tenders/base.html' %}
+
+{% block title %}Current Tenders | DeKUT TMS{% endblock %}
+
+{% block content %}
+<div class="mb-4 text-center">
+  <h1 class="fw-bold text-kimathi">Available Tenders</h1>
+  <p class="text-muted">
+    Browse all currently open opportunities and click "View Tender" to see details.
+  </p>  
+</div>
+
+<div class="card shadow-sm border-0">
+  <div class="card-body table-responsive">
+
+    <table class="table align-middle table-hover tender-table">
+      <thead class="table-dark">
+          <tr>
+            <th>Ref No.</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Opening Date</th>
+            <th>Closing Date</th>
+            <th>Status</th>
+            <th class="text-center">Action</th>
+          </tr>   
+      </thead>
+
+      <tbody>
+              {% for t in tenders %}
+
+              <tr class="tender-row">
+
+                <td class="fw-semibold text-kimathi">{{ t.reference_no }}</td>
+                 
+                 <td>{{ t.title }}</td>
+
+                 <td>
+                  {{ t.category.name|default:"N/A"}}
+                </td>
+
+                 <td>{{ t.opening_date|date:"M d, Y H:i" }}</td>
+                 <td>{{ t.closing_date|date:"M d, Y H:i"}}</td>
+                 <td>
+                    <span class="badge bg-kimathi">
+                        {{ t.get_status_display }}
+                    </span>
+                 </td>
+                 <td class="text-center">
+                    <a href="{% url 'tender_detail' t.id %}" class="btn btn-sm btn-outline-primary">
+                        View Tender
+                    </a>
+                 </td>
+
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="7" class="text-center text-muted py-4">
+                    No open tenders available at the moment.
+                </td>
+              </tr>
+          {% endfor %}
+      </tbody>
+
+    </table>
+
+  </div>
+</div>
+{% endblock %}
